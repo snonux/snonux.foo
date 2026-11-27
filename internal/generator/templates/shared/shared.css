@@ -1050,15 +1050,21 @@ a.header-feed-link:hover { opacity:1; text-decoration:underline; }
    classic splash choices are hidden; picking snonux.foo drops the class and
    reveals them. Colours use currentColor so every theme can host it. */
 .splash-portal { display:none; }
+/* The door stage gets a wider panel and a bigger title than the classic
+   splash, so both choices read at a glance. */
+#splash-overlay.splash--portal .splash-inner { max-width:min(860px,94vw);
+  padding: clamp(1.6rem, 4vw, 2.6rem) clamp(1.5rem, 4.5vw, 3rem); }
+#splash-overlay.splash--portal .splash-title { font-size:clamp(2.4rem, 6vw, 4rem); }
+#splash-overlay.splash--portal .splash-tag { font-size:clamp(0.8rem, 1.6vw, 1rem); }
 #splash-overlay.splash--portal .splash-portal { display:grid; grid-template-columns:1fr 1fr;
-  gap:0.8rem; margin-top:1.1rem; }
+  gap:1.2rem; margin-top:1.6rem; }
 #splash-overlay.splash--portal .splash-music-choice,
 #splash-overlay.splash--portal .splash-game-choice,
 #splash-overlay.splash--portal .splash-hint { display:none; }
 .splash-portal-door {
   appearance:none; font:inherit; color:inherit; text-decoration:none; cursor:pointer; margin:0;
-  display:flex; flex-direction:column; align-items:center; gap:0.3rem; text-align:center;
-  padding:1rem 0.8rem 0.9rem; border-radius:12px; border:2px solid rgba(255,255,255,0.3);
+  display:flex; flex-direction:column; align-items:center; gap:0.5rem; text-align:center;
+  padding:1.7rem 1.2rem 1.5rem; border-radius:16px; border:2px solid rgba(255,255,255,0.3);
   background:rgba(255,255,255,0.05); -webkit-tap-highlight-color:transparent;
   transition:transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
 .splash-portal-foozone { border-color:rgba(90,150,255,0.55); }
@@ -1070,9 +1076,9 @@ a.header-feed-link:hover { opacity:1; text-decoration:underline; }
 .splash-portal-snonux:hover, .splash-portal-snonux:focus-visible { border-color:rgb(255,100,100);
   box-shadow:0 0 22px rgba(255,80,80,0.55); }
 .splash-portal-door:active { transform:scale(0.97); }
-.splash-portal-corner { font-size:0.6rem; letter-spacing:0.22em; text-transform:uppercase; opacity:0.7; }
-.splash-portal-name { font-size:1.25rem; font-weight:700; letter-spacing:0.04em; }
-.splash-portal-sub { font-size:0.7rem; line-height:1.35; opacity:0.85; }
+.splash-portal-corner { font-size:0.8rem; letter-spacing:0.22em; text-transform:uppercase; opacity:0.7; }
+.splash-portal-name { font-size:clamp(1.6rem, 3.6vw, 2.4rem); font-weight:700; letter-spacing:0.04em; }
+.splash-portal-sub { font-size:clamp(0.85rem, 1.6vw, 1rem); line-height:1.35; opacity:0.85; }
 @media (max-width: 480px) {
   #splash-overlay.splash--portal .splash-portal { grid-template-columns:1fr; }
 }
