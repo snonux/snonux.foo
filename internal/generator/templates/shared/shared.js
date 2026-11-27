@@ -2123,10 +2123,8 @@
     // already had (music choice, games, hint); foo.zone simply follows its
     // link. Hovering or focusing a door makes a boxing ring announcer call it
     // out (bell + crowd via Web Audio, voice via the Web Speech API).
-    //
-    // Rolled out theme by theme: only themes listed here get the portal, so
-    // one theme can be previewed and approved before the rest follow.
-    var SNONUX_PORTAL_THEMES = ['aurora'];
+    // Every theme gets the portal; the doors use currentColor so they fit
+    // each theme's splash panel.
     var SNONUX_PORTAL_DOORS = [
         { id: 'foozone', href: 'https://foo.zone', name: 'foo.zone',
           corner: 'Blue corner', sub: 'The main blog \u2014 technical deep dives',
@@ -2152,18 +2150,12 @@
 
     // Injects the doors into the splash panel (once per splash markup; a
     // theme switch replaces that markup and calls us again) and arms the
-    // portal stage for gated themes.
+    // portal stage.
     function snonuxRenderSplashPortal() {
         var overlay = document.getElementById('splash-overlay');
         var inner = overlay && overlay.querySelector('.splash-inner');
         if (!inner) return;
-        var gated = SNONUX_PORTAL_THEMES.indexOf(snonuxDetectThemeName()) !== -1;
         var portal = inner.querySelector('.splash-portal');
-        if (!gated) {
-            overlay.classList.remove('splash--portal');
-            if (portal) portal.remove();
-            return;
-        }
         if (!portal) {
             portal = document.createElement('div');
             portal.className = 'splash-portal';
