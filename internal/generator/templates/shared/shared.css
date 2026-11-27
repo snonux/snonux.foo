@@ -1045,6 +1045,37 @@ a.header-feed-link:hover { opacity:1; text-decoration:underline; }
 .splash-music-btn:focus-visible { outline:1px solid currentColor; outline-offset:3px; }
 #splash-overlay.splash-brutalist .splash-inner.splash-frame {
   padding: clamp(1.4rem, 4.5vw, 2.25rem) clamp(1.1rem, 3.5vw, 1.9rem); background: rgba(0, 0, 0, 0.78); }
+/* Splash portal (task hn4): stage one of the splash offers two doors,
+   foo.zone and snonux.foo. While #splash-overlay has .splash--portal the
+   classic splash choices are hidden; picking snonux.foo drops the class and
+   reveals them. Colours use currentColor so every theme can host it. */
+.splash-portal { display:none; }
+#splash-overlay.splash--portal .splash-portal { display:grid; grid-template-columns:1fr 1fr;
+  gap:0.8rem; margin-top:1.1rem; }
+#splash-overlay.splash--portal .splash-music-choice,
+#splash-overlay.splash--portal .splash-game-choice,
+#splash-overlay.splash--portal .splash-hint { display:none; }
+.splash-portal-door {
+  appearance:none; font:inherit; color:inherit; text-decoration:none; cursor:pointer; margin:0;
+  display:flex; flex-direction:column; align-items:center; gap:0.3rem; text-align:center;
+  padding:1rem 0.8rem 0.9rem; border-radius:12px; border:2px solid rgba(255,255,255,0.3);
+  background:rgba(255,255,255,0.05); -webkit-tap-highlight-color:transparent;
+  transition:transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+.splash-portal-foozone { border-color:rgba(90,150,255,0.55); }
+.splash-portal-snonux { border-color:rgba(255,80,80,0.55); }
+.splash-portal-door:hover, .splash-portal-door:focus-visible { transform:translateY(-3px) scale(1.04);
+  background:rgba(255,255,255,0.13); outline:none; }
+.splash-portal-foozone:hover, .splash-portal-foozone:focus-visible { border-color:rgb(110,170,255);
+  box-shadow:0 0 22px rgba(90,150,255,0.55); }
+.splash-portal-snonux:hover, .splash-portal-snonux:focus-visible { border-color:rgb(255,100,100);
+  box-shadow:0 0 22px rgba(255,80,80,0.55); }
+.splash-portal-door:active { transform:scale(0.97); }
+.splash-portal-corner { font-size:0.6rem; letter-spacing:0.22em; text-transform:uppercase; opacity:0.7; }
+.splash-portal-name { font-size:1.25rem; font-weight:700; letter-spacing:0.04em; }
+.splash-portal-sub { font-size:0.7rem; line-height:1.35; opacity:0.85; }
+@media (max-width: 480px) {
+  #splash-overlay.splash--portal .splash-portal { grid-template-columns:1fr; }
+}
 html.sno-splash-skip #splash-overlay { display:none !important; visibility:hidden !important; pointer-events:none !important; }
 /* Images embedded in markdown posts */
 .post-text img { max-width:100%; max-height:320px; object-fit:contain; border-radius:6px; cursor:pointer; }

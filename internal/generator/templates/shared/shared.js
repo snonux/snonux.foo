@@ -1196,6 +1196,8 @@
             document.documentElement.classList.remove('sno-splash-skip');
             el.classList.remove('splash--dismissed');
             el.removeAttribute('aria-hidden');
+            // Re-opening from the header starts at the blog choice again.
+            if (window._snonuxArmSplashPortal) window._snonuxArmSplashPortal();
             el.focus({ preventScroll: true });
         }
         function openSplashFromHeader(e) {
@@ -2111,6 +2113,194 @@
     // keeps it below the music choice in every code path.
     function snonuxDecorateGameButtons() {
         if (window.snonuxGameDecorate) window.snonuxGameDecorate();
+        snonuxRenderSplashPortal();
+    }
+
+    // === SPLASH PORTAL (task hn4) ===
+    // A first stage in front of the existing splash: two big "doors", one to
+    // foo.zone (the main blog with technical deep dives) and one to
+    // snonux.foo (this microblog). Picking snonux.foo reveals the splash we
+    // already had (music choice, games, hint); foo.zone simply follows its
+    // link. Hovering or focusing a door makes a boxing ring announcer call it
+    // out (bell + crowd via Web Audio, voice via the Web Speech API).
+    //
+    // Rolled out theme by theme: only themes listed here get the portal, so
+    // one theme can be previewed and approved before the rest follow.
+    var SNONUX_PORTAL_THEMES = ['aurora'];
+    var SNONUX_PORTAL_DOORS = [
+        { id: 'foozone', href: 'https://foo.zone', name: 'foo.zone',
+          corner: 'Blue corner', sub: 'The main blog \u2014 technical deep dives',
+          call: 'In the blue corner! The heavyweight of technical deep dives! Fooooo dot zone!' },
+        { id: 'snonux', href: '', name: 'snonux.foo',
+          corner: 'Red corner', sub: 'The fun microblog \u2014 music, games, chaos',
+          call: 'And in the red corner! The undisputed champion of fun! Snow-nux dot foooo!' }
+    ];
+
+    // Markup for one door. foo.zone is a real link (works without JS,
+    // middle-click opens a tab); snonux.foo is a button that stays here.
+    function snonuxPortalDoorHTML(d) {
+        var body = '<span class="splash-portal-corner">' + d.corner + '</span>' +
+            '<span class="splash-portal-name">' + d.name + '</span>' +
+            '<span class="splash-portal-sub">' + d.sub + '</span>';
+        if (d.href) {
+            return '<a class="splash-portal-door splash-portal-' + d.id + '" data-sno-door="' + d.id +
+                '" href="' + d.href + '">' + body + '</a>';
+        }
+        return '<button type="button" class="splash-portal-door splash-portal-' + d.id +
+            '" data-sno-door="' + d.id + '">' + body + '</button>';
+    }
+
+    // Injects the doors into the splash panel (once per splash markup; a
+    // theme switch replaces that markup and calls us again) and arms the
+    // portal stage for gated themes.
+    function snonuxRenderSplashPortal() {
+        var overlay = document.getElementById('splash-overlay');
+        var inner = overlay && overlay.querySelector('.splash-inner');
+        if (!inner) return;
+        var gated = SNONUX_PORTAL_THEMES.indexOf(snonuxDetectThemeName()) !== -1;
+        var portal = inner.querySelector('.splash-portal');
+        if (!gated) {
+            overlay.classList.remove('splash--portal');
+            if (portal) portal.remove();
+            return;
+        }
+        if (!portal) {
+            portal = document.createElement('div');
+            portal.className = 'splash-portal';
+            portal.setAttribute('role', 'group');
+            portal.setAttribute('aria-label', 'Choose a blog');
+            portal.innerHTML = SNONUX_PORTAL_DOORS.map(snonuxPortalDoorHTML).join('');
+            var title = inner.querySelector('.splash-tag') || inner.querySelector('.splash-title');
+            if (title && title.nextSibling) inner.insertBefore(portal, title.nextSibling);
+            else inner.appendChild(portal);
+            snonuxBindPortal(portal);
+        }
+        snonuxArmSplashPortal();
+    }
+
+    // Shows the door stage again; called on first render and whenever the
+    // splash is re-opened from the header logo.
+    function snonuxArmSplashPortal() {
+        var overlay = document.getElementById('splash-overlay');
+        if (overlay && overlay.querySelector('.splash-portal')) overlay.classList.add('splash--portal');
+    }
+    window._snonuxArmSplashPortal = snonuxArmSplashPortal;
+
+    function snonuxPortalDoor(id) {
+        for (var i = 0; i < SNONUX_PORTAL_DOORS.length; i++) {
+            if (SNONUX_PORTAL_DOORS[i].id === id) return SNONUX_PORTAL_DOORS[i];
+        }
+        return null;
+    }
+
+    // Hover, keyboard focus and clicks on the doors. Clicks stop here so the
+    // overlay's own click-to-dismiss handler does not also fire.
+    function snonuxBindPortal(portal) {
+        function onEnter(e) {
+            var door = e.target.closest && e.target.closest('.splash-portal-door');
+            if (door) snonuxAnnounce(snonuxPortalDoor(door.getAttribute('data-sno-door')));
+        }
+        portal.addEventListener('mouseover', onEnter);
+        portal.addEventListener('focusin', onEnter);
+        portal.addEventListener('click', function(e) {
+            var door = e.target.closest('.splash-portal-door');
+            if (!door) return;
+            e.stopPropagation();
+            if (door.getAttribute('data-sno-door') !== 'snonux') return; // foo.zone: follow the link
+            e.preventDefault();
+            snonuxPortalEnterMicroblog();
+        });
+    }
+
+    // Leaves the door stage for the classic splash and moves keyboard focus
+    // to its first choice, so Enter/Space keep working without the mouse.
+    function snonuxPortalEnterMicroblog() {
+        var overlay = document.getElementById('splash-overlay');
+        if (!overlay) return;
+        overlay.classList.remove('splash--portal');
+        snonuxRingBell(0.6);
+        var first = overlay.querySelector('.splash-music-btn');
+        if (first) first.focus({ preventScroll: true });
+        else overlay.focus({ preventScroll: true });
+    }
+
+    // --- Ring announcer audio ---
+    var snonuxAnnouncerCtx = null;
+    var snonuxAnnouncerLast = { id: '', at: 0 };
+
+    function snonuxAnnouncerAudio() {
+        try {
+            if (!snonuxAnnouncerCtx) snonuxAnnouncerCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (snonuxAnnouncerCtx.state === 'suspended') snonuxAnnouncerCtx.resume().catch(function() {});
+            return snonuxAnnouncerCtx;
+        } catch (_) { return null; }
+    }
+
+    // Boxing ring bell: a few inharmonic sine partials with a long decay.
+    function snonuxRingBell(vol) {
+        var ctx = snonuxAnnouncerAudio();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        [[1180, 1], [2870, 0.45], [4150, 0.25], [590, 0.3]].forEach(function(p) {
+            var osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = p[0];
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.12 * vol * p[1], now + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 1.45);
+        });
+    }
+
+    // Arena crowd: band-passed noise that swells and fades under the voice.
+    function snonuxCrowdRoar() {
+        var ctx = snonuxAnnouncerAudio();
+        if (!ctx) return;
+        var len = Math.floor(ctx.sampleRate * 2.4);
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = buf;
+        bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.7;
+        var now = ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.05, now + 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+        src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        src.start(now);
+    }
+
+    // Picks a deep English voice when the browser offers a choice.
+    function snonuxAnnouncerVoice() {
+        var voices = window.speechSynthesis.getVoices() || [];
+        var en = voices.filter(function(v) { return /^en/i.test(v.lang); });
+        var male = en.filter(function(v) { return /male|david|daniel|alex|fred|george|guy/i.test(v.name) && !/female/i.test(v.name); });
+        return male[0] || en[0] || null;
+    }
+
+    // Announces one door. Re-hovering the same door within a few seconds is
+    // ignored so wiggling the mouse does not restart the call every frame;
+    // moving to the other door cuts the current call off, like a real MC.
+    // Browsers block audio until the first click or key press on the page,
+    // so the very first hover may stay silent.
+    function snonuxAnnounce(door) {
+        if (!door) return;
+        var t = Date.now();
+        if (snonuxAnnouncerLast.id === door.id && t - snonuxAnnouncerLast.at < 4000) return;
+        snonuxAnnouncerLast = { id: door.id, at: t };
+        snonuxRingBell(1);
+        snonuxCrowdRoar();
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+        try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(door.call);
+            var v = snonuxAnnouncerVoice();
+            if (v) u.voice = v;
+            u.lang = (v && v.lang) || 'en-US';
+            u.rate = 0.92; u.pitch = 0.55; u.volume = 1;
+            window.speechSynthesis.speak(u);
+        } catch (_) {}
     }
     // Opens the active theme's arcade game (games.js). Shared by the fx-row
     // button, the mobile menu and the 'a' shortcut.
@@ -2225,7 +2415,7 @@
             // dismiss-without-choice branch below, which would silently
             // strand keyboard-only visitors: they'd never be able to
             // actually pick "with" or "without" music via the keyboard.
-            if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.splash-music-btn, .sno-game-launch')) {
+            if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.splash-music-btn, .sno-game-launch, .splash-portal-door')) {
                 return;
             }
             if (e.key === 'Enter' || e.key === ' ') {
