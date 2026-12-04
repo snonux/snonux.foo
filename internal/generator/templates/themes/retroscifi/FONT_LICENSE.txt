@@ -1,0 +1,52 @@
+Michroma and Chakra Petch
+=========================
+
+This directory bundles the web fonts:
+
+    michroma-v21-latin-400.woff2       (weight 400)
+    chakra-petch-v13-latin-400.woff2   (weight 400)
+    chakra-petch-v13-latin-600.woff2   (weight 600)
+
+Subset: latin.
+
+Source / version
+----------------
+- Michroma family page       : https://fonts.google.com/specimen/Michroma
+- Michroma designer          : Vernon Adams
+- Michroma webfont set       : michroma-v21 (latin, woff2)
+
+- Chakra Petch family page   : https://fonts.google.com/specimen/Chakra+Petch
+- Chakra Petch designer      : Cadson Demak
+- Chakra Petch webfont set   : chakra-petch-v13 (latin, woff2)
+- Chakra Petch project       : https://github.com/cadsondemak/Chakra-Petch
+
+- Fetched via                : fonts.googleapis.com css2 API (woff2 from fonts.gstatic.com)
+- Fetched on                 : 2026-12-04
+
+License
+-------
+SIL Open Font License, Version 1.1.
+
+Michroma copyright:
+Copyright (c) 2011, Vernon Adams (vern@newtypography.co.uk), with Reserved
+Font Name "Michroma".
+
+Chakra Petch copyright:
+Copyright 2018 The Chakra Petch Project Authors
+(https://github.com/cadsondemak/Chakra-Petch).
+
+  - Summary    : https://scripts.sil.org/cms/scripts/page.php?item_id=OFL_web
+  - Full text  : https://openfontlicense.org/open-font-license-official-text/
+
+The OFL allows free use, modification, and redistribution of the font,
+including embedding in commercial products. Any standalone modified
+version of the font itself must be released under the same license and
+must not use the Reserved Font Name "Michroma".
+
+Required attribution
+--------------------
+Font: "Michroma" by Vernon Adams - https://fonts.google.com/specimen/Michroma
+      Licensed under the SIL Open Font License 1.1.
+
+Font: "Chakra Petch" by Cadson Demak - https://github.com/cadsondemak/Chakra-Petch
+      Licensed under the SIL Open Font License 1.1.

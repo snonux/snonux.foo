@@ -56,7 +56,8 @@
         pharaoh: 'Hop every stone of the pyramid to gold. Do not let the mummies catch you.',
         western: 'Run the roofs of the express, leap the gaps, take the gold before the bridge.',
         bauhaus: 'Ride the rim of the shape and shoot what climbs out of it.',
-        greenhouse: 'Fly the bee from bloom to bloom, pollinate them all, keep the wasps off the hive.'
+        greenhouse: 'Fly the bee from bloom to bloom, pollinate them all, keep the wasps off the hive.',
+        retroscifi: 'Watch the radar, swing the gun and shoot every contact before it reaches the station.'
     };
 
     var ICON = '<i class="fas fa-table-cells-large" aria-hidden="true"></i> ';

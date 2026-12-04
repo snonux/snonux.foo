@@ -555,6 +555,28 @@ body.sno-wild-active[data-sno-theme="retrofuture"] header,
 body.sno-wild-active[data-sno-theme="retrofuture"] .nav-hints,
 body.sno-wild-active[data-sno-theme="retrofuture"] .post:not(.post-active),
 body.sno-wild-active[data-sno-theme="retrofuture"] .page-nav-footer { animation:sno-wild-text-burn 1.6s steps(1) infinite; }
+body[data-sno-theme="retroscifi"] {
+  --sno-wild-colorwash:
+    linear-gradient(180deg, rgba(228,87,27,0.2) 0%, transparent 30%, rgba(240,164,40,0.1) 62%, rgba(107,66,38,0.3) 100%),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.12) 3px 4px);
+  --sno-wild-rain:
+    linear-gradient(180deg, transparent 0 60%, rgba(233,224,201,0.85) 66% 69%, transparent 75%),
+    linear-gradient(180deg, transparent 0 42%, rgba(240,164,40,0.78) 49% 53%, transparent 60%),
+    linear-gradient(180deg, transparent 0 24%, rgba(228,87,27,0.7) 30% 35%, transparent 41%);
+  --sno-wild-rain-size:200px 260px, 300px 340px, 420px 420px;
+  --sno-wild-rain-opacity:0.26;
+  --sno-wild-rain-speed:0.5s;
+--sno-wild-wave:radial-gradient(circle at 50% 55%, rgba(228,87,27,0.16) 0%, rgba(40,18,8,0.5) 44%, rgba(12,7,4,0.94) 82%);
+  --sno-wild-accent:#f0a428;
+  --sno-wild-banner-bg:rgba(18,13,10,0.88);
+  --sno-wild-banner-color:#ffe2c4;
+  --sno-wild-banner-glow:rgba(228,87,27,0.45);
+  --sno-wild-scrap-color:rgba(240,164,40,0.9);
+}
+body.sno-wild-active[data-sno-theme="retroscifi"] header,
+body.sno-wild-active[data-sno-theme="retroscifi"] .nav-hints,
+body.sno-wild-active[data-sno-theme="retroscifi"] .post:not(.post-active),
+body.sno-wild-active[data-sno-theme="retroscifi"] .page-nav-footer { animation:sno-wild-hard-blink 0.9s steps(1) infinite, sno-wild-jitter 0.24s steps(2) infinite; }
 body[data-sno-theme="spaceage"] {
   --sno-wild-colorwash:
     linear-gradient(180deg, rgba(255,170,90,0.16) 0%, transparent 24%, rgba(80,220,255,0.12) 54%, transparent 100%),

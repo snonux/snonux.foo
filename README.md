@@ -332,6 +332,12 @@ Bundled web fonts:
   [Alegreya Sans](https://fonts.google.com/specimen/Alegreya+Sans)),
   [SIL OFL 1.1](https://openfontlicense.org/open-font-license-official-text/).
   See [internal/generator/templates/themes/pharaoh/FONT_LICENSE.txt](internal/generator/templates/themes/pharaoh/FONT_LICENSE.txt).
+- **retroscifi** — *Michroma* Regular and *Chakra Petch* Regular + SemiBold
+  (.woff2, latin) by Vernon Adams and Cadson Demak, from Google Fonts
+  ([Michroma](https://fonts.google.com/specimen/Michroma),
+  [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch)),
+  [SIL OFL 1.1](https://openfontlicense.org/open-font-license-official-text/).
+  See [internal/generator/templates/themes/retroscifi/FONT_LICENSE.txt](internal/generator/templates/themes/retroscifi/FONT_LICENSE.txt).
 - **ukiyoe** — *Zen Antique* Regular and *Zen Old Mincho* Regular + Bold
   (.woff2, latin) by Yoshimichi Ohira, from Google Fonts
   ([Zen Antique](https://fonts.google.com/specimen/Zen+Antique),

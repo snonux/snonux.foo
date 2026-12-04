@@ -65,6 +65,13 @@
             flash: 'rgba(255,226,178,0.6)',
             emoji: ['\u{1F4FC}','\u{1F4FA}','\u{1F3AE}','\u{1F579}\uFE0F','\u{1F4FB}']
         },
+        retroscifi: {
+            banner: 'RED ALERT',
+            ticker: ['HYPERDRIVE ENGAGED', 'ALL HANDS TO STATIONS', 'TAPE DRIVES OVERSPEED', 'REACTOR IN THE ORANGE'],
+            scraps: ['RED ALERT', 'JUMP IN 3', 'HULL BREACH', 'SCOPE JAMMED', 'CHANNEL 7', 'REEL 02'],
+            flash: 'rgba(255,214,170,0.66)',
+            emoji: ['\u{1F6F8}','\u{1F4FC}','\u{1F4E1}','\u{1F6F0}\uFE0F','\u{1FA90}']
+        },
         retrofuture: {
             banner: 'ATOMIC TWILIGHT',
             ticker: ['GEIGER STATIC', 'FALLOUT DUST', 'RADIATION BURN', 'IRRADIATED SEPIA'],

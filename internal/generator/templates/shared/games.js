@@ -43,7 +43,8 @@
         terminal: 'kill -9', tetris: 'Block Blaster', tropicale: 'Island Hopper',
         volcano: 'Magma Rising', ukiyoe: 'Tokaido Crossing', deco: 'Last Call',
         dmg: 'SERPENT.GB', blueprint: 'Draftsman', pharaoh: 'Pyramid Hop',
-        western: 'Gold Express', bauhaus: 'Composition', greenhouse: 'Pollinator'
+        western: 'Gold Express', bauhaus: 'Composition', greenhouse: 'Pollinator',
+        retroscifi: 'Deep Scan'
     };
 
     var G = window.SnoGame = {
