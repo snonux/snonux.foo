@@ -1045,18 +1045,18 @@ a.header-feed-link:hover { opacity:1; text-decoration:underline; }
 .splash-music-btn:focus-visible { outline:1px solid currentColor; outline-offset:3px; }
 #splash-overlay.splash-brutalist .splash-inner.splash-frame {
   padding: clamp(1.4rem, 4.5vw, 2.25rem) clamp(1.1rem, 3.5vw, 1.9rem); background: rgba(0, 0, 0, 0.78); }
-/* Splash portal (task hn4): stage one of the splash offers two doors,
-   foo.zone and snonux.foo. While #splash-overlay has .splash--portal the
+/* Splash portal (task hn4): stage one of the splash offers three doors,
+   foo.zone, snonux.foo and irregular.ninja. While #splash-overlay has .splash--portal the
    classic splash choices are hidden; picking snonux.foo drops the class and
    reveals them. Colours use currentColor so every theme can host it. */
 .splash-portal { display:none; }
 /* The door stage gets a wider panel and a bigger title than the classic
-   splash, so both choices read at a glance. */
-#splash-overlay.splash--portal .splash-inner { max-width:min(860px,94vw);
+   splash, so all three choices read at a glance. */
+#splash-overlay.splash--portal .splash-inner { max-width:min(1120px,96vw);
   padding: clamp(1.6rem, 4vw, 2.6rem) clamp(1.5rem, 4.5vw, 3rem); }
 #splash-overlay.splash--portal .splash-title { font-size:clamp(2.4rem, 6vw, 4rem); }
 #splash-overlay.splash--portal .splash-tag { font-size:clamp(0.8rem, 1.6vw, 1rem); }
-#splash-overlay.splash--portal .splash-portal { display:grid; grid-template-columns:1fr 1fr;
+#splash-overlay.splash--portal .splash-portal { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr));
   gap:1.2rem; margin-top:1.6rem; }
 #splash-overlay.splash--portal .splash-music-choice,
 #splash-overlay.splash--portal .splash-game-choice,
@@ -1069,18 +1069,24 @@ a.header-feed-link:hover { opacity:1; text-decoration:underline; }
   transition:transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
 .splash-portal-foozone { border-color:rgba(90,150,255,0.55); }
 .splash-portal-snonux { border-color:rgba(255,80,80,0.55); }
+.splash-portal-irregular { border-color:rgba(240,200,90,0.55); }
 .splash-portal-door:hover, .splash-portal-door:focus-visible { transform:translateY(-3px) scale(1.04);
   background:rgba(255,255,255,0.13); outline:none; }
 .splash-portal-foozone:hover, .splash-portal-foozone:focus-visible { border-color:rgb(110,170,255);
   box-shadow:0 0 22px rgba(90,150,255,0.55); }
 .splash-portal-snonux:hover, .splash-portal-snonux:focus-visible { border-color:rgb(255,100,100);
   box-shadow:0 0 22px rgba(255,80,80,0.55); }
+.splash-portal-irregular:hover, .splash-portal-irregular:focus-visible { border-color:rgb(250,215,110);
+  box-shadow:0 0 22px rgba(240,200,90,0.55); }
 .splash-portal-door:active { transform:scale(0.97); }
 .splash-portal-corner { font-size:0.8rem; letter-spacing:0.22em; text-transform:uppercase; opacity:0.7; }
-.splash-portal-name { font-size:clamp(1.6rem, 3.6vw, 2.4rem); font-weight:700; letter-spacing:0.04em; }
+/* Sized so the longest name (irregular.ninja) fits one line of its column. */
+.splash-portal-name { font-size:clamp(1.35rem, 2.5vw, 1.9rem); font-weight:700; letter-spacing:0.04em; }
 .splash-portal-sub { font-size:clamp(0.85rem, 1.6vw, 1rem); line-height:1.35; opacity:0.85; }
-@media (max-width: 480px) {
-  #splash-overlay.splash--portal .splash-portal { grid-template-columns:1fr; }
+/* Three columns get too narrow on phones and small tablets: stack them. */
+@media (max-width: 720px) {
+  #splash-overlay.splash--portal .splash-portal { grid-template-columns:1fr; gap:0.8rem; }
+  .splash-portal-door { padding:1rem 1rem 0.9rem; }
 }
 html.sno-splash-skip #splash-overlay { display:none !important; visibility:hidden !important; pointer-events:none !important; }
 /* Images embedded in markdown posts */

@@ -2117,25 +2117,29 @@
     }
 
     // === SPLASH PORTAL (task hn4) ===
-    // A first stage in front of the existing splash: two big "doors", one to
-    // foo.zone (the main blog with technical deep dives) and one to
-    // snonux.foo (this microblog). Picking snonux.foo reveals the splash we
-    // already had (music choice, games, hint); foo.zone simply follows its
-    // link. Hovering or focusing a door makes a boxing ring announcer call it
-    // out (bell + crowd via Web Audio, voice via the Web Speech API).
+    // A first stage in front of the existing splash: three big "doors", one
+    // to foo.zone (the main blog with technical deep dives), one to
+    // snonux.foo (this microblog) and one to irregular.ninja (street
+    // photography). Picking snonux.foo reveals the splash we already had
+    // (music choice, games, hint); the other two simply follow their links.
+    // Hovering or focusing a door plays a short chirp (its pitch differs per
+    // door); clicking one rings a boxing bell, so hover and click are easy
+    // to tell apart. There is deliberately no spoken announcement: the
+    // synthesized voice was removed, only Web Audio sound effects remain.
     // Every theme gets the portal; the doors use currentColor so they fit
     // each theme's splash panel.
     var SNONUX_PORTAL_DOORS = [
         { id: 'foozone', href: 'https://foo.zone', name: 'foo.zone',
-          corner: 'Blue corner', sub: 'The main blog \u2014 technical deep dives',
-          call: 'In the blue corner! The heavyweight of technical deep dives! Fooooo dot zone!' },
+          corner: 'Blue corner', sub: 'The main blog \u2014 technical deep dives', tone: 440 },
         { id: 'snonux', href: '', name: 'snonux.foo',
-          corner: 'Red corner', sub: 'The fun microblog \u2014 music, games, chaos',
-          call: 'And in the red corner! The undisputed champion of fun! Snow-nux dot foooo!' }
+          corner: 'Red corner', sub: 'The fun microblog \u2014 music, games, chaos', tone: 554 },
+        { id: 'irregular', href: 'https://irregular.ninja', name: 'irregular.ninja',
+          corner: 'Neutral corner', sub: 'Street photography \u2014 irregular moments', tone: 659 }
     ];
 
-    // Markup for one door. foo.zone is a real link (works without JS,
-    // middle-click opens a tab); snonux.foo is a button that stays here.
+    // Markup for one door. Doors with an href (foo.zone, irregular.ninja)
+    // are real links (work without JS, middle-click opens a tab);
+    // snonux.foo is a button that stays here.
     function snonuxPortalDoorHTML(d) {
         var body = '<span class="splash-portal-corner">' + d.corner + '</span>' +
             '<span class="splash-portal-name">' + d.name + '</span>' +
@@ -2185,12 +2189,18 @@
         return null;
     }
 
-    // Hover, keyboard focus and clicks on the doors. Clicks stop here so the
-    // overlay's own click-to-dismiss handler does not also fire.
+    // Hover, keyboard focus and clicks on the doors. Entering a door (by
+    // mouse or focus) plays its hover chirp; a click rings the bell. Clicks
+    // stop here so the overlay's own click-to-dismiss handler does not also
+    // fire.
     function snonuxBindPortal(portal) {
         function onEnter(e) {
             var door = e.target.closest && e.target.closest('.splash-portal-door');
-            if (door) snonuxAnnounce(snonuxPortalDoor(door.getAttribute('data-sno-door')));
+            if (!door) return;
+            // mouseover also fires when moving between a door's own children;
+            // only a real entry from outside the door counts.
+            if (e.type === 'mouseover' && e.relatedTarget && door.contains(e.relatedTarget)) return;
+            snonuxDoorHover(snonuxPortalDoor(door.getAttribute('data-sno-door')));
         }
         portal.addEventListener('mouseover', onEnter);
         portal.addEventListener('focusin', onEnter);
@@ -2198,7 +2208,8 @@
             var door = e.target.closest('.splash-portal-door');
             if (!door) return;
             e.stopPropagation();
-            if (door.getAttribute('data-sno-door') !== 'snonux') return; // foo.zone: follow the link
+            snonuxRingBell(0.6);
+            if (door.getAttribute('data-sno-door') !== 'snonux') return; // external door: follow the link
             e.preventDefault();
             snonuxPortalEnterMicroblog();
         });
@@ -2210,89 +2221,67 @@
         var overlay = document.getElementById('splash-overlay');
         if (!overlay) return;
         overlay.classList.remove('splash--portal');
-        snonuxRingBell(0.6);
         var first = overlay.querySelector('.splash-music-btn');
         if (first) first.focus({ preventScroll: true });
         else overlay.focus({ preventScroll: true });
     }
 
-    // --- Ring announcer audio ---
+    // --- Door sound effects (no voice) ---
     var snonuxAnnouncerCtx = null;
-    var snonuxAnnouncerLast = { id: '', at: 0 };
 
+    // Returns the shared AudioContext, or null while it cannot play yet.
+    // Browsers keep a context suspended until the visitor's first click, tap
+    // or key press on the page (mouse movement does not count), so a hover
+    // before that stays silent. Nothing is scheduled on a suspended context:
+    // its clock is frozen and the sounds would all burst out on resume.
     function snonuxAnnouncerAudio() {
         try {
             if (!snonuxAnnouncerCtx) snonuxAnnouncerCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (snonuxAnnouncerCtx.state === 'suspended') snonuxAnnouncerCtx.resume().catch(function() {});
+            if (snonuxAnnouncerCtx.state !== 'running') {
+                snonuxAnnouncerCtx.resume().catch(function() {});
+                return snonuxAnnouncerCtx.state === 'running' ? snonuxAnnouncerCtx : null;
+            }
             return snonuxAnnouncerCtx;
         } catch (_) { return null; }
     }
+    // Unlock audio on the very first gesture anywhere on the page, so door
+    // hovers are audible from then on (capture: runs before other handlers).
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function(type) {
+        document.addEventListener(type, function() { snonuxAnnouncerAudio(); }, { capture: true, passive: true });
+    });
 
-    // Boxing ring bell: a few inharmonic sine partials with a long decay.
+    // One enveloped oscillator note; shared by the hover chirp and the bell.
+    function snonuxTone(ctx, type, freq, peak, at, dur) {
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(peak, at + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(at); osc.stop(at + dur + 0.05);
+    }
+
+    // Click sound. Boxing ring bell: a few inharmonic sine partials with a
+    // long decay.
     function snonuxRingBell(vol) {
         var ctx = snonuxAnnouncerAudio();
         if (!ctx) return;
         var now = ctx.currentTime;
         [[1180, 1], [2870, 0.45], [4150, 0.25], [590, 0.3]].forEach(function(p) {
-            var osc = ctx.createOscillator(), g = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.value = p[0];
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.exponentialRampToValueAtTime(0.12 * vol * p[1], now + 0.006);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(now); osc.stop(now + 1.45);
+            snonuxTone(ctx, 'sine', p[0], 0.12 * vol * p[1], now, 1.4);
         });
     }
 
-    // Arena crowd: band-passed noise that swells and fades under the voice.
-    function snonuxCrowdRoar() {
-        var ctx = snonuxAnnouncerAudio();
+    // Hover sound: a quick two-note rising chirp (root, then a fifth above).
+    // Short and soft on purpose, as it replays on every entry; each door has
+    // its own root note (door.tone) so the three are distinguishable by ear.
+    function snonuxDoorHover(door) {
+        var ctx = door && snonuxAnnouncerAudio();
         if (!ctx) return;
-        var len = Math.floor(ctx.sampleRate * 2.4);
-        var buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
-        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
-        src.buffer = buf;
-        bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.7;
         var now = ctx.currentTime;
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.05, now + 0.6);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
-        src.connect(bp); bp.connect(g); g.connect(ctx.destination);
-        src.start(now);
-    }
-
-    // Picks a deep English voice when the browser offers a choice.
-    function snonuxAnnouncerVoice() {
-        var voices = window.speechSynthesis.getVoices() || [];
-        var en = voices.filter(function(v) { return /^en/i.test(v.lang); });
-        var male = en.filter(function(v) { return /male|david|daniel|alex|fred|george|guy/i.test(v.name) && !/female/i.test(v.name); });
-        return male[0] || en[0] || null;
-    }
-
-    // Announces one door. Re-hovering the same door within a few seconds is
-    // ignored so wiggling the mouse does not restart the call every frame;
-    // moving to the other door cuts the current call off, like a real MC.
-    // Browsers block audio until the first click or key press on the page,
-    // so the very first hover may stay silent.
-    function snonuxAnnounce(door) {
-        if (!door) return;
-        var t = Date.now();
-        if (snonuxAnnouncerLast.id === door.id && t - snonuxAnnouncerLast.at < 4000) return;
-        snonuxAnnouncerLast = { id: door.id, at: t };
-        snonuxRingBell(1);
-        snonuxCrowdRoar();
-        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-        try {
-            window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(door.call);
-            var v = snonuxAnnouncerVoice();
-            if (v) u.voice = v;
-            u.lang = (v && v.lang) || 'en-US';
-            u.rate = 0.92; u.pitch = 0.55; u.volume = 1;
-            window.speechSynthesis.speak(u);
-        } catch (_) {}
+        snonuxTone(ctx, 'triangle', door.tone, 0.09, now, 0.12);
+        snonuxTone(ctx, 'triangle', door.tone * 1.5, 0.09, now + 0.07, 0.16);
     }
     // Opens the active theme's arcade game (games.js). Shared by the fx-row
     // button, the mobile menu and the 'a' shortcut.
