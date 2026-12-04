@@ -6,7 +6,7 @@ import (
 	"html/template"
 	"sync"
 
-	"github.com/snonux/snonux.foo/internal/generator/templates"
+	"git.buetow.org/snonux.foo/internal/generator/templates"
 )
 
 // melodyNote is a single note in a looping ambient melody.

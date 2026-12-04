@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/post"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/post"
 )
 
 // feed is the root element of an Atom 1.0 feed document.

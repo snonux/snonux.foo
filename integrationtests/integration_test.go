@@ -21,10 +21,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/generator"
-	"github.com/snonux/snonux.foo/internal/processor"
-	"github.com/snonux/snonux.foo/internal/version"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/generator"
+	"git.buetow.org/snonux.foo/internal/processor"
+	"git.buetow.org/snonux.foo/internal/version"
 )
 
 var ctx = context.Background() //nolint:gochecknoglobals // test-only top-level helper used by every test in the file

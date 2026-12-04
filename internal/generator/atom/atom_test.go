@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/post"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/post"
 )
 
 var ctx = context.Background() //nolint:gochecknoglobals // test-only top-level helper used by every test in the file

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/snonux/snonux.foo/internal/post"
+	"git.buetow.org/snonux.foo/internal/post"
 )
 
 // urlPattern matches http/https URLs in plain text.

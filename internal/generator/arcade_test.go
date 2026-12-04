@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/snonux/snonux.foo/internal/generator/templates"
+	"git.buetow.org/snonux.foo/internal/generator/templates"
 )
 
 // gameThumbName is the picture the game overview menu shows for a theme.

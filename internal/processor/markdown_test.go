@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/snonux/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/config"
 )
 
 func TestIsSimpleImageRef(t *testing.T) {

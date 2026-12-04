@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/snonux/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/config"
 )
 
 func TestSplitAndTrim(t *testing.T) {

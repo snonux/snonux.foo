@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/generator"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/generator"
 )
 
 var ctx = context.Background() //nolint:gochecknoglobals // test-only top-level helper used by every test in the file

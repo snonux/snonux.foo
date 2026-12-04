@@ -20,10 +20,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/generator"
-	"github.com/snonux/snonux.foo/internal/processor"
-	"github.com/snonux/snonux.foo/internal/version"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/generator"
+	"git.buetow.org/snonux.foo/internal/processor"
+	"git.buetow.org/snonux.foo/internal/version"
 )
 
 // cliMode tells main whether to run the pipeline or print and exit.

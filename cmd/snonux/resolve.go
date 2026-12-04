@@ -5,8 +5,8 @@ import (
 	"log"
 	"math/rand"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/generator"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/generator"
 )
 
 // resolvePaths expands home directories in cfg.InputDir and cfg.OutputDir.

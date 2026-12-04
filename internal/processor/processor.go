@@ -31,8 +31,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/post"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/post"
 )
 
 // PostBuilder is the abstraction used to validate and commit a single post type.

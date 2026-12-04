@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/snonux/snonux.foo/internal/config"
-	"github.com/snonux/snonux.foo/internal/generator/atom"
-	"github.com/snonux/snonux.foo/internal/generator/templates"
-	"github.com/snonux/snonux.foo/internal/post"
-	"github.com/snonux/snonux.foo/internal/version"
+	"git.buetow.org/snonux.foo/internal/config"
+	"git.buetow.org/snonux.foo/internal/generator/atom"
+	"git.buetow.org/snonux.foo/internal/generator/templates"
+	"git.buetow.org/snonux.foo/internal/post"
+	"git.buetow.org/snonux.foo/internal/version"
 )
 
 // pageData holds the template variables for a single HTML page.

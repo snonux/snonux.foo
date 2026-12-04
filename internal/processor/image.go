@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/snonux/snonux.foo/internal/post"
+	"git.buetow.org/snonux.foo/internal/post"
 	"golang.org/x/image/draw"
 )
 
