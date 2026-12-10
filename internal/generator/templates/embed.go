@@ -16,20 +16,20 @@ import (
 
 // Per-theme directory convention (under templates/themes/<name>/):
 //
-//   theme.css           — required, always present
-//   theme.js            — required, always present
-//   meta.json           — required, always present
-//   sounds.json         — required, always present
-//   game.js             — the theme's arcade game; registers itself with
-//                         shared/games.js and is fetched on first play
-//   game-thumb.jpg      — 320x180 picture of that game for the overview
-//                         menu (shared/arcade.js); written by
-//                         integrationtests/games/thumbs.mjs
-//   ambient.ogg         — optional, background music loop
-//   <Family-Weight>.woff2 — optional, one or more self-hosted web fonts
-//   <Family-Weight>.woff  — optional, fallback / non-woff2 web fonts
-//   FONT_LICENSE.txt    — required iff any font file is present;
-//                         contains attribution + license + source URL
+//	theme.css           — required, always present
+//	theme.js            — required, always present
+//	meta.json           — required, always present
+//	sounds.json         — required, always present
+//	game.js             — the theme's arcade game; registers itself with
+//	                      shared/games.js and is fetched on first play
+//	game-thumb.jpg      — 320x180 picture of that game for the overview
+//	                      menu (shared/arcade.js); written by
+//	                      integrationtests/games/thumbs.mjs
+//	ambient.ogg         — optional, background music loop
+//	<Family-Weight>.woff2 — optional, one or more self-hosted web fonts
+//	<Family-Weight>.woff  — optional, fallback / non-woff2 web fonts
+//	FONT_LICENSE.txt    — required iff any font file is present;
+//	                      contains attribution + license + source URL
 //
 // All fonts are served from the same origin as the site (no third-party
 // CDNs). The four required files above have dedicated accessors; every
