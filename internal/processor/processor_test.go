@@ -384,6 +384,9 @@ func TestRun_txtSourceRemoveFails_rollsBackPost(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("chmod does not reliably deny removal on Windows")
 	}
+	if os.Geteuid() == 0 {
+		t.Skip("root ignores the read-only inbox, so the delete would not fail")
+	}
 
 	in := t.TempDir()
 	out := t.TempDir()
