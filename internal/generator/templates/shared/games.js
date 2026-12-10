@@ -20,7 +20,7 @@
  * Esc always quits back to the blog. While a game is open, every key is
  * swallowed in the capture phase so shared.js shortcuts do not fire.
  *
- * The authoring guide, with the full API, lives in docs/games.md.
+ * The authoring guide, with the full API, lives in docs/games/writing.md.
  */
 (function () {
     'use strict';
@@ -396,7 +396,7 @@
     // Audio: step-sequenced music
     // ------------------------------------------------------------------
     //
-    // A game describes its tune in def.music; see docs/games.md for the
+    // A game describes its tune in def.music; see docs/games/writing.md (Music) for the
     // format. Sixteen steps make one bar, `prog` holds one chord root (a
     // scale degree) per bar, and the pattern strings loop independently.
 

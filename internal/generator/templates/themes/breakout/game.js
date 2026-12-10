@@ -1,6 +1,6 @@
 /*
  * Brick Breaker — the breakout theme's game, and the reference implementation
- * for docs/games.md.
+ * for docs/games/writing.md.
  *
  * Bounce the ball off the paddle to clear every breakable brick. The ball
  * leaves the paddle at an angle set by where it lands, bricks can take up to

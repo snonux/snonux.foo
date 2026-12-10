@@ -64,7 +64,7 @@ func IntegrationTest() error {
 // GamesE2E smoke-tests every theme's arcade game in headless Chrome:
 // launchers, input, audio, the three levels, the ending and the save cookie
 // (wins are forced where the random bot fails; see GamesCampaign for real
-// play). Needs node 22+ and Chrome or Chromium; see docs/games.md.
+// play). Needs node 22+ and Chrome or Chromium; see docs/games/testing.md.
 func GamesE2E() error {
 	fmt.Println("Running theme game browser tests...")
 	cmd := exec.Command("node", "integrationtests/games/e2e.mjs")
