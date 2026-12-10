@@ -419,3 +419,99 @@ func TestRun_txtSourceRemoveFails_rollsBackPost(t *testing.T) {
 		t.Fatalf("source note.txt should still exist: %v", err)
 	}
 }
+
+// failRemoving returns a remover that behaves like os.Remove except for the
+// named base file, whose delete fails. It lets a test fail a later delete
+// after earlier ones in the same inbox directory succeeded.
+func failRemoving(base string) func(string) error {
+	return func(path string) error {
+		if filepath.Base(path) == base {
+			return &os.PathError{Op: "remove", Path: path, Err: os.ErrPermission}
+		}
+		return os.Remove(path)
+	}
+}
+
+// setupMarkdownCommit lays out what Commit leaves behind for a markdown post:
+// post.md plus two claimed images in the inbox, and byte-identical copies of
+// the images in the post directory.
+func setupMarkdownCommit(t *testing.T) (in, postDir string, extras []string) {
+	t.Helper()
+	in = t.TempDir()
+	postDir = t.TempDir()
+	if err := os.WriteFile(filepath.Join(in, "post.md"), []byte("![a](a.png) ![b](b.png)"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.png", "b.png"} {
+		data := []byte("image bytes of " + name)
+		for _, dir := range []string{in, postDir} {
+			if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		extras = append(extras, filepath.Join(in, name))
+	}
+	return in, postDir, extras
+}
+
+// TestRemoveInboxFiles_restoresExtrasWhenLaterDeleteFails pins the rollback of
+// the inbox side: when the source (or a later extra) cannot be deleted, every
+// image already deleted must be put back, so the caller can drop the post and
+// the next run finds the inbox exactly as before instead of a .md whose images
+// are gone.
+func TestRemoveInboxFiles_restoresExtrasWhenLaterDeleteFails(t *testing.T) {
+	t.Parallel()
+	for _, failing := range []string{"post.md", "b.png"} {
+		in, postDir, extras := setupMarkdownCommit(t)
+		keep, err := removeInboxFiles(filepath.Join(in, "post.md"), extras, postDir, failRemoving(failing))
+		if err == nil {
+			t.Fatalf("fail %s: expected an error", failing)
+		}
+		if keep {
+			t.Fatalf("fail %s: keepPostDir = true, want false after a clean restore", failing)
+		}
+		for _, name := range []string{"post.md", "a.png", "b.png"} {
+			if _, err := os.Stat(filepath.Join(in, name)); err != nil {
+				t.Fatalf("fail %s: %s should be back in the inbox: %v", failing, name, err)
+			}
+		}
+		got, _ := os.ReadFile(filepath.Join(in, "a.png"))
+		if string(got) != "image bytes of a.png" {
+			t.Fatalf("fail %s: restored a.png = %q", failing, got)
+		}
+	}
+}
+
+// TestRemoveInboxFiles_keepsPostDirWhenRestoreFails covers the last resort:
+// if a deleted image cannot be copied back, the post directory holds its only
+// copy, so the caller is told not to remove it.
+func TestRemoveInboxFiles_keepsPostDirWhenRestoreFails(t *testing.T) {
+	t.Parallel()
+	in, postDir, extras := setupMarkdownCommit(t)
+	// Lose the post-dir copy of a.png so restoring it cannot succeed.
+	if err := os.Remove(filepath.Join(postDir, "a.png")); err != nil {
+		t.Fatal(err)
+	}
+	keep, err := removeInboxFiles(filepath.Join(in, "post.md"), extras, postDir, failRemoving("post.md"))
+	if err == nil || !keep {
+		t.Fatalf("keepPostDir=%v err=%v, want true and an error", keep, err)
+	}
+	if !strings.Contains(err.Error(), "a.png") {
+		t.Fatalf("error should name the image that could not be restored: %v", err)
+	}
+}
+
+// TestRemoveInboxFiles_success deletes the deduplicated extras and the source.
+func TestRemoveInboxFiles_success(t *testing.T) {
+	t.Parallel()
+	in, postDir, extras := setupMarkdownCommit(t)
+	extras = append(extras, extras[0]) // duplicate reference
+	keep, err := removeInboxFiles(filepath.Join(in, "post.md"), extras, postDir, os.Remove)
+	if err != nil || keep {
+		t.Fatalf("keepPostDir=%v err=%v, want false and nil", keep, err)
+	}
+	left, _ := os.ReadDir(in)
+	if len(left) != 0 {
+		t.Fatalf("inbox should be empty, has %d entries", len(left))
+	}
+}

@@ -23,6 +23,7 @@ package processor
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"image"
 	"log"
@@ -170,9 +171,11 @@ func planPost(srcPath string) (postPlan, error) {
 // commitPlan generates a unique ID, creates the post directory, writes assets,
 // persists the post metadata, and removes the source file.
 // Any failure after the post directory exists removes that directory again, so
-// a failed item never stays published. This includes the final source delete:
+// a failed item never stays published. This includes the inbox deletes:
 // leaving the post in place there would make the next run, which still sees the
-// source in the inbox, publish a duplicate.
+// source in the inbox, publish a duplicate. removeInboxFiles first puts back any
+// image it already deleted; only if that fails is the post directory kept,
+// because it then holds the image's only copy.
 func commitPlan(plan postPlan, postsDir string, now time.Time) error {
 	id, err := uniqueID(postsDir, now)
 	if err != nil {
@@ -195,24 +198,58 @@ func commitPlan(plan postPlan, postsDir string, now time.Time) error {
 		return err
 	}
 
-	// Deduplicate extras in case the same file is referenced multiple times.
-	seen := make(map[string]bool, len(inboxExtras))
-	for _, path := range inboxExtras {
+	if keepPostDir, err := removeInboxFiles(plan.srcPath, inboxExtras, postDir, os.Remove); err != nil {
+		if !keepPostDir {
+			_ = os.RemoveAll(postDir)
+		}
+		return err
+	}
+	return nil
+}
+
+// removeInboxFiles deletes the inbox extras claimed by a post (deduplicated, in
+// case the same file is referenced several times) and then the source itself.
+//
+// If any delete fails, the extras already deleted are copied back from the
+// post directory (Commit copied each one there byte for byte), so the inbox is
+// exactly as before and the caller can drop the post: the next run then sees the
+// .md with all its images instead of one whose images are gone. Should a copy
+// back fail, keepPostDir is true: the post directory now holds the only copy of
+// that image and must not be removed.
+//
+// remove is os.Remove in production; tests inject a failing one to reach the
+// error paths that directory permissions alone cannot (an extra and its source
+// share one directory, so a read-only inbox fails on the first delete).
+func removeInboxFiles(srcPath string, extras []string, postDir string, remove func(string) error) (keepPostDir bool, err error) {
+	seen := make(map[string]bool, len(extras))
+	var deleted []string
+	for _, path := range extras {
 		if seen[path] {
 			continue
 		}
 		seen[path] = true
-		if err := os.Remove(path); err != nil {
-			_ = os.RemoveAll(postDir)
-			return fmt.Errorf("remove inbox extra %s: %w", path, err)
+		if err := remove(path); err != nil {
+			return restoreInboxExtras(deleted, postDir, fmt.Errorf("remove inbox extra %s: %w", path, err))
+		}
+		deleted = append(deleted, path)
+	}
+	if err := remove(srcPath); err != nil {
+		return restoreInboxExtras(deleted, postDir, err)
+	}
+	return false, nil
+}
+
+// restoreInboxExtras copies each deleted extra back from postDir into the inbox
+// and returns cause, joined with any restore errors. keepPostDir reports whether
+// a restore failed, in which case postDir must survive.
+func restoreInboxExtras(deleted []string, postDir string, cause error) (keepPostDir bool, err error) {
+	errs := []error{cause}
+	for _, path := range deleted {
+		if rerr := copyFile(filepath.Join(postDir, filepath.Base(path)), path); rerr != nil {
+			errs = append(errs, fmt.Errorf("restore inbox extra %s (post dir %s kept): %w", path, postDir, rerr))
 		}
 	}
-
-	if err := os.Remove(plan.srcPath); err != nil {
-		_ = os.RemoveAll(postDir)
-		return err
-	}
-	return nil
+	return len(errs) > 1, errors.Join(errs...)
 }
 
 // claimedByMarkdown scans all .md entries in inputDir and returns a set of
