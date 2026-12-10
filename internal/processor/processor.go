@@ -169,6 +169,10 @@ func planPost(srcPath string) (postPlan, error) {
 
 // commitPlan generates a unique ID, creates the post directory, writes assets,
 // persists the post metadata, and removes the source file.
+// Any failure after the post directory exists removes that directory again, so
+// a failed item never stays published. This includes the final source delete:
+// leaving the post in place there would make the next run, which still sees the
+// source in the inbox, publish a duplicate.
 func commitPlan(plan postPlan, postsDir string, now time.Time) error {
 	id, err := uniqueID(postsDir, now)
 	if err != nil {
@@ -204,7 +208,11 @@ func commitPlan(plan postPlan, postsDir string, now time.Time) error {
 		}
 	}
 
-	return os.Remove(plan.srcPath)
+	if err := os.Remove(plan.srcPath); err != nil {
+		_ = os.RemoveAll(postDir)
+		return err
+	}
+	return nil
 }
 
 // claimedByMarkdown scans all .md entries in inputDir and returns a set of

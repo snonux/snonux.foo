@@ -373,3 +373,46 @@ text`
 		}
 	}
 }
+
+// TestRun_txtSourceRemoveFails_rollsBackPost pins the rollback promised by the
+// package comment: when the inbox source itself cannot be deleted, the post
+// directory written for it must be removed again. Otherwise the run reports a
+// failure, the post stays published, and the next run publishes the same
+// inbox file a second time.
+func TestRun_txtSourceRemoveFails_rollsBackPost(t *testing.T) {
+	t.Parallel()
+	if runtime.GOOS == "windows" {
+		t.Skip("chmod does not reliably deny removal on Windows")
+	}
+
+	in := t.TempDir()
+	out := t.TempDir()
+	if err := os.WriteFile(filepath.Join(in, "note.txt"), []byte("Hello world"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// Read-only inbox: the post is built, but os.Remove on the source fails.
+	if err := os.Chmod(in, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(in, 0o755) }) // let TempDir cleanup delete it
+
+	n, err := Run(ctx, &config.Config{InputDir: in, OutputDir: out, BaseURL: "https://x"})
+	if err == nil {
+		t.Fatal("expected error when the inbox source cannot be removed")
+	}
+	if n != 0 {
+		t.Fatalf("committed count = %d, want 0", n)
+	}
+	if !strings.Contains(err.Error(), "note.txt") {
+		t.Fatalf("error should mention note.txt, got: %v", err)
+	}
+
+	entries, _ := os.ReadDir(filepath.Join(out, "posts"))
+	if len(entries) != 0 {
+		t.Fatalf("expected no posts after rollback, got %d", len(entries))
+	}
+	if _, err := os.Stat(filepath.Join(in, "note.txt")); err != nil {
+		t.Fatalf("source note.txt should still exist: %v", err)
+	}
+}
