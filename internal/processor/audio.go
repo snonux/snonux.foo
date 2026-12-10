@@ -66,11 +66,21 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return fmt.Errorf("create dest %s: %w", dst, err)
 	}
-	defer out.Close()
+	return copyAndClose(out, in, src, dst)
+}
 
+// copyAndClose copies in to out and closes out. The Close error is returned,
+// not dropped: data a file system buffers can still fail to land on Close, and
+// callers (restoreInboxExtras in particular) rely on a nil error meaning the
+// copy is complete. Split from copyFile so tests can hand in a writer whose
+// Close fails.
+func copyAndClose(out io.WriteCloser, in io.Reader, src, dst string) error {
 	if _, err := io.Copy(out, in); err != nil {
+		_ = out.Close() // the copy error is the one worth reporting
 		return fmt.Errorf("copy %s → %s: %w", src, dst, err)
 	}
-
+	if err := out.Close(); err != nil {
+		return fmt.Errorf("close dest %s: %w", dst, err)
+	}
 	return nil
 }

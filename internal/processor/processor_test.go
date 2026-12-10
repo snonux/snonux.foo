@@ -515,3 +515,27 @@ func TestRemoveInboxFiles_success(t *testing.T) {
 		t.Fatalf("inbox should be empty, has %d entries", len(left))
 	}
 }
+
+// closeFailWriter accepts every write but fails on Close, like a file whose
+// buffered data cannot be flushed.
+type closeFailWriter struct{ strings.Builder }
+
+func (*closeFailWriter) Close() error { return os.ErrClosed }
+
+// TestCopyAndClose_reportsCloseError pins that a failed Close of the copy is
+// an error: restoreInboxExtras trusts copyFile to say whether a restored inbox
+// image is complete before the post directory (its other copy) is removed.
+func TestCopyAndClose_reportsCloseError(t *testing.T) {
+	t.Parallel()
+	w := &closeFailWriter{}
+	err := copyAndClose(w, strings.NewReader("image bytes"), "src.png", "dst.png")
+	if err == nil {
+		t.Fatal("expected the Close error to be returned")
+	}
+	if !strings.Contains(err.Error(), "dst.png") {
+		t.Fatalf("error should name the destination: %v", err)
+	}
+	if w.String() != "image bytes" {
+		t.Fatalf("copied %q, want all bytes", w.String())
+	}
+}
