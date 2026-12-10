@@ -3,3 +3,7 @@ dist/
 /snonux
 /.serena/
 __pycache__/
+# Local review dump (screenshots, approved inbox, site copy); never commit.
+/review/
+# Go coverage profile; a build artifact nothing reads.
+coverage.out
