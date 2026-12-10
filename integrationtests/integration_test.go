@@ -630,11 +630,21 @@ func writeSplashMusicChoiceBrowserHarness(t *testing.T, outputDir string) {
         // directly: with a music button focused, our handler must leave the
         // event un-prevented and must not itself dismiss the splash, so the
         // browser is free to run its native button-activation default action.
+        //
+        // Re-opening the splash arms the portal stage, which hides the music
+        // choice (display:none), and a hidden button cannot take focus. So
+        // enter the microblog the way a visitor does, through the snonux.foo
+        // door: that drops splash--portal and focuses the first music button.
         if (window._snonuxShowSplash) window._snonuxShowSplash();
-        rebuiltBtns.off.focus();
-        var focusedButtonIsActive = document.activeElement === rebuiltBtns.off;
+        var door = overlay.querySelector('.splash-portal-door[data-sno-door="snonux"]');
+        if (door) door.click();
+        var portalLeft = !!door && !overlay.classList.contains('splash--portal') &&
+            !overlay.classList.contains('splash--dismissed');
+        var focusedBtn = document.activeElement;
+        var focusedButtonIsActive = !!focusedBtn && !!focusedBtn.classList &&
+            focusedBtn.classList.contains('splash-music-btn') && overlay.contains(focusedBtn);
         var enterEvent = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-        rebuiltBtns.off.dispatchEvent(enterEvent);
+        if (focusedButtonIsActive) focusedBtn.dispatchEvent(enterEvent);
         var keydownPreventedByUs = enterEvent.defaultPrevented;
         var dismissedByGenericKeydown = overlay.classList.contains('splash--dismissed');
 
@@ -647,6 +657,7 @@ func writeSplashMusicChoiceBrowserHarness(t *testing.T, outputDir string) {
             ' rebuiltBtnsFound=' + rebuiltBtnsFound +
             ' rebuiltDismissed=' + rebuiltDismissed + ' rebuiltPref=' + rebuiltPref +
             ' rebuiltPlaying=' + rebuiltPlaying +
+            ' portalLeft=' + portalLeft +
             ' focusedButtonIsActive=' + focusedButtonIsActive +
             ' keydownPreventedByUs=' + keydownPreventedByUs +
             ' dismissedByGenericKeydown=' + dismissedByGenericKeydown;
@@ -656,7 +667,7 @@ func writeSplashMusicChoiceBrowserHarness(t *testing.T, outputDir string) {
             acceptedDismissed && acceptedPref === '1' && acceptedPlaying &&
             wiped && rebuilt &&
             rebuiltBtnsFound && rebuiltDismissed && rebuiltPref === '0' && !rebuiltPlaying &&
-            focusedButtonIsActive && !keydownPreventedByUs && !dismissedByGenericKeydown;
+            portalLeft && focusedButtonIsActive && !keydownPreventedByUs && !dismissedByGenericKeydown;
         finish(pass ? 'pass' : 'fail', detail);
     }
 
