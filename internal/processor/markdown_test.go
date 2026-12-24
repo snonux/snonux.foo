@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 
 	"git.buetow.org/snonux.foo/internal/config"
@@ -96,7 +97,7 @@ func TestFindLocalImages(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(base, "photo.png"), []byte("x"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		got := findLocalImages(`![](../photo.png)`, dir)
+		got := findLocalImages(`![](../photo.png) ![](../photo.png "titled")`, dir)
 		if len(got) != 0 {
 			t.Fatalf("expected no locals for traversal ref, got %v", got)
 		}
@@ -147,6 +148,33 @@ func TestFindLocalImages(t *testing.T) {
 			}
 			if len(got) != tt.wantLen {
 				t.Fatalf("len(got)=%d; want %d (%v)", len(got), tt.wantLen, got)
+			}
+		})
+	}
+}
+
+func TestFindLocalImages_titles(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	for _, f := range []string{"a.png", "b.png", "c.png", "my photo.png", "rock 'n' roll.png"} {
+		if err := os.WriteFile(filepath.Join(dir, f), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for name, tt := range map[string]struct {
+		md   string
+		want []string
+	}{
+		"every quoting style":                      {`![](a.png "t") ![](b.png 't') ![](c.png (t))`, []string{"a.png", "b.png", "c.png"}},
+		"escaped quotes, parentheses, line breaks": {"![](a.png\n\"say \\\"hi\\\" (twice)\nplease\" ) ![](b.png)", []string{"a.png", "b.png"}},
+		"unclosed title hides no image":            {"![](a.png \"t)\n\n![](b.png)\n\n(12\")", []string{"a.png", "b.png"}},
+		"file named only in a title not claimed":   {`![](a.png "unlike b.png")`, []string{"a.png"}},
+		"spaces and quotes in a name are no title": {`![](my photo.png) ![](rock 'n' roll.png)`, []string{"my photo.png", "rock 'n' roll.png"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := findLocalImages(tt.md, dir); !slices.Equal(got, tt.want) {
+				t.Fatalf("got %v; want %v", got, tt.want)
 			}
 		})
 	}

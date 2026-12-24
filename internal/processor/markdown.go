@@ -73,9 +73,18 @@ func isSimpleImageRef(ref string) bool {
 	return filepath.Base(ref) == ref
 }
 
-// imageRefPattern matches Markdown image syntax: ![alt](filename)
+// imageRefPattern matches Markdown image syntax, ![alt](filename) or
+// ![alt](filename "title"), and captures the filename without the title.
 // We use it to discover local asset references that must be copied.
-var imageRefPattern = regexp.MustCompile(`!\[[^\]]*\]\(([^)]+)\)`)
+//
+// A title captured as part of the filename would match no file, so the image
+// would go unclaimed and be published at once as its own post, even while the
+// post it belongs to is still scheduled. Everything from a title's opening ",
+// ' or ( is therefore dropped, even if the title is malformed. The filename
+// runs up to its extension, if it has one, so that names containing spaces and
+// quotes stay whole. A match ends at the first ")", even one inside a title:
+// looking for the title's real end could skip the images after it.
+var imageRefPattern = regexp.MustCompile(`!\[[^\]]*\]\(([^)]*?\.\w+|[^)]+?)(?:\s+["'(][^)]*)?\)`)
 
 // processMd converts a Markdown file to an HTML snippet for a trusted inbox source.
 // The markdown (including any raw HTML blocks) is treated as author-controlled

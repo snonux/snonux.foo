@@ -3,6 +3,7 @@ package processor
 import (
 	"context"
 	"fmt"
+	"image"
 	"os"
 	"path/filepath"
 	"strings"
@@ -62,6 +63,46 @@ func TestScheduledWeeklyPosts(t *testing.T) {
 		if n, err := runAt(context.Background(), cfg, at); err != nil || n != 0 {
 			t.Fatalf("repeat run: n=%d err=%v", n, err)
 		}
+	}
+}
+
+// The JPEG is decodable on purpose: an unclaimed image is then published as its
+// own post, as in production, instead of aborting the batch with a decode error.
+func TestScheduledTitledImageWaitsForDueDate(t *testing.T) {
+	t.Parallel()
+	in, out := t.TempDir(), t.TempDir()
+	cfg := &config.Config{InputDir: in, OutputDir: out}
+	due := time.Date(2099, 1, 1, 10, 0, 0, 0, time.UTC)
+	if err := writeJPEG(image.NewRGBA(image.Rect(0, 0, 2, 2)), filepath.Join(in, "later.jpg")); err != nil {
+		t.Fatal(err)
+	}
+	md := "<!-- publish-at: 2099-01-01T10:00:00Z -->\n![future](later.jpg \"a title\")"
+	if err := os.WriteFile(filepath.Join(in, "second.md"), []byte(md), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	n, err := runAt(context.Background(), cfg, due.Add(-time.Second))
+	inbox, readErr := os.ReadDir(in)
+	if err != nil || readErr != nil || n != 0 || len(inbox) != 2 {
+		t.Fatalf("before due: n=%d inbox=%v err=%v readErr=%v; want n=0 and both files kept", n, inbox, err, readErr)
+	}
+
+	if n, err := runAt(context.Background(), cfg, due); err != nil || n != 1 {
+		t.Fatalf("when due: n=%d err=%v; want n=1", n, err)
+	}
+	id := post.NewID(due, 0)
+	p, err := post.Load(filepath.Join(out, "posts", id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `<img src="posts/` + id + `/later.jpg" alt="future" title="a title">`; !strings.Contains(p.Content, want) {
+		t.Fatalf("content = %q; want it to contain %q", p.Content, want)
+	}
+	if _, err := os.Stat(filepath.Join(out, "posts", id, "later.jpg")); err != nil {
+		t.Fatal(err)
+	}
+	if inbox, err := os.ReadDir(in); err != nil || len(inbox) != 0 {
+		t.Fatalf("published files should be consumed: inbox=%v err=%v", inbox, err)
 	}
 }
 
