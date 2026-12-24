@@ -2,10 +2,14 @@ package processor
 
 import (
 	"context"
+	"fmt"
+	"html"
 	"image"
 	"image/png"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -239,6 +243,48 @@ text`
 	}
 	if _, err := os.Stat(filepath.Join(pdir, "embed.png")); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A filename is literal, but the src naming it is a URL in an HTML attribute.
+// Decoded as a browser does it, a local src must lead to the copied image.
+func TestRun_markdownImageSrcResolves(t *testing.T) {
+	t.Parallel()
+
+	srcPattern := regexp.MustCompile(`src="([^"]*)"`)
+	for _, name := range []string{"now&later.jpg", "Q&amp;A.jpg", "a<b>.jpg", "größe.jpg", "shot%20#1.jpg"} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			in, out := t.TempDir(), t.TempDir()
+			md := fmt.Sprintf(`![md](%[1]s) <img src="%[1]s"> ![remote](https://example.org/%[1]s)`, name)
+			for file, content := range map[string]string{"post.md": md, name: "image bytes"} {
+				if err := os.WriteFile(filepath.Join(in, file), []byte(content), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			now := time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC)
+			if n, err := runAt(ctx, &config.Config{InputDir: in, OutputDir: out}, now); err != nil || n != 1 {
+				t.Fatalf("n=%d err=%v; want n=1", n, err)
+			}
+			p, err := post.Load(filepath.Join(out, "posts", post.NewID(now, 0)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			srcs := srcPattern.FindAllStringSubmatch(p.Content, -1)
+			if len(srcs) != 3 || !strings.HasPrefix(srcs[2][1], "https://example.org/") {
+				t.Fatalf("content = %q; want two local images and the remote one untouched", p.Content)
+			}
+			for _, src := range srcs[:2] {
+				u, err := url.Parse(html.UnescapeString(src[1]))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if data, err := os.ReadFile(filepath.Join(out, u.Path)); string(data) != "image bytes" {
+					t.Errorf("src %q does not lead to the copied image: %v", src[1], err)
+				}
+			}
+		})
 	}
 }
 

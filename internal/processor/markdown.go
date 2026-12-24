@@ -3,6 +3,7 @@ package processor
 import (
 	"bytes"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,6 +14,7 @@ import (
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/util"
 )
 
 type mdBuilder struct{}
@@ -31,9 +33,15 @@ func (mdBuilder) Plan(srcPath string, ext string) (postPlan, error) {
 func (mdBuilder) Commit(plan postPlan, postDir string, id string, now time.Time) (*post.Post, []string, error) {
 	html := plan.mdHTML
 	for _, name := range plan.localImages {
-		html = strings.ReplaceAll(html,
-			fmt.Sprintf(`src="%s"`, name),
-			fmt.Sprintf(`src="posts/%s/%s"`, id, name))
+		// name is the literal filename, so linking to it takes a percent-encoded
+		// URL that is HTML-escaped for use in an attribute.
+		target := fmt.Sprintf(`src="posts/%s/%s"`, id, util.EscapeHTML([]byte(url.PathEscape(name))))
+		// Goldmark escapes the names it renders (now&later.jpg comes out as
+		// now&amp;later.jpg), while raw HTML still has them as the author wrote them.
+		rendered := string(util.EscapeHTML(util.URLEscape([]byte(name), true)))
+		for _, ref := range []string{rendered, name} {
+			html = strings.ReplaceAll(html, fmt.Sprintf(`src="%s"`, ref), target)
+		}
 	}
 
 	var inboxExtras []string
